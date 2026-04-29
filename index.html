@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TechRetail</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #5d687c;
+      --line: #d9e1ea;
+      --brand: #006d77;
+      --brand-dark: #00545c;
+      --orange: #e29578;
+      --blue: #2f80ed;
+      --green: #12b76a;
+      --red: #d92d20;
+      --bg: #f6f8fb;
+      --panel: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+    }
+
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav {
+      width: min(1180px, calc(100% - 32px));
+      min-height: 72px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: var(--brand);
+      font-weight: 900;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    main {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 36px 0 56px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 24px;
+      align-items: stretch;
+      margin-bottom: 24px;
+    }
+
+    .hero-copy,
+    .ops-panel,
+    .catalog,
+    .service-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+
+    .hero-copy {
+      padding: 34px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(34px, 5vw, 58px);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      max-width: 720px;
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.55;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .button {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 16px;
+      border-radius: 8px;
+      border: 1px solid var(--brand);
+      text-decoration: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .button.primary {
+      color: #fff;
+      background: var(--brand);
+    }
+
+    .button.primary:hover { background: var(--brand-dark); }
+
+    .button.secondary {
+      color: var(--brand);
+      background: #fff;
+    }
+
+    .ops-panel {
+      padding: 22px;
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .health {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fbfcfe;
+    }
+
+    .health strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .health span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .catalog {
+      padding: 22px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: 0;
+    }
+
+    .search {
+      width: min(320px, 100%);
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 12px;
+      font: inherit;
+      background: white;
+    }
+
+    .products {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .product {
+      min-height: 180px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      display: grid;
+      align-content: space-between;
+      background: white;
+    }
+
+    .chip {
+      width: fit-content;
+      padding: 5px 8px;
+      border-radius: 999px;
+      color: var(--brand);
+      background: #e8f4f3;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .product h3 {
+      margin: 14px 0 8px;
+      font-size: 18px;
+    }
+
+    .product p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .price {
+      margin-top: 16px;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--brand);
+    }
+
+    .services {
+      display: grid;
+      gap: 14px;
+    }
+
+    .form {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfe;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .field label {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .field input {
+      height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 10px;
+      font: inherit;
+      background: white;
+    }
+
+    .form-note {
+      min-height: 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .service-card {
+      padding: 16px;
+    }
+
+    .service-card strong {
+      display: block;
+      font-size: 24px;
+      color: var(--brand);
+    }
+
+    .service-card span {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .message {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+      color: var(--muted);
+      background: white;
+    }
+
+    .error {
+      color: var(--red);
+    }
+
+    @media (max-width: 940px) {
+      .hero,
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .products {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 620px) {
+      .nav,
+      .section-head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .hero-copy {
+        padding: 24px;
+      }
+
+      .products {
+        grid-template-columns: 1fr;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .actions,
+      .button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="brand">
+        <div class="mark">T</div>
+        <span>TechRetail</span>
+      </div>
+      <div class="status">
+        <span class="dot"></span>
+        <span id="cluster-status">Consultando API...</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <h1>Tienda online escalable en Docker Swarm.</h1>
+        <p class="lead">Frontend Nginx, API Node, MySQL, Redis, Docker Secrets, Docker Configs, red overlay, replicas y monitoreo del cluster funcionando como microservicios.</p>
+        <div class="actions">
+          <button class="button primary" id="reload" type="button">Actualizar catalogo</button>
+          <a class="button secondary" href="http://localhost:8090">Abrir Visualizer</a>
+        </div>
+      </div>
+
+      <aside class="ops-panel">
+        <h2 class="panel-title">Estado de la API</h2>
+        <div class="health">
+          <strong id="api-state">Cargando...</strong>
+          <span id="api-detail">Esperando respuesta del backend.</span>
+        </div>
+        <div class="health">
+          <strong>Base de datos</strong>
+          <span>MySQL configurado con secret `db_password`.</span>
+        </div>
+        <div class="health">
+          <strong>Cache</strong>
+          <span>Redis disponible dentro de la red overlay.</span>
+        </div>
+      </aside>
+    </section>
+
+    <section class="layout">
+      <div class="catalog">
+        <div class="section-head">
+          <h2>Catalogo TechRetail</h2>
+          <input class="search" id="search" type="search" placeholder="Buscar producto">
+        </div>
+        <form class="form" id="product-form">
+          <div class="form-row">
+            <div class="field">
+              <label for="name">Producto</label>
+              <input id="name" name="name" required placeholder="Ej. Tablet 10">
+            </div>
+            <div class="field">
+              <label for="category">Categoria</label>
+              <input id="category" name="category" required placeholder="Ej. Tablets">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="description">Descripcion</label>
+              <input id="description" name="description" required placeholder="Detalle breve del producto">
+            </div>
+            <div class="field">
+              <label for="price">Precio S/.</label>
+              <input id="price" name="price" required type="number" min="1" step="0.01" placeholder="999">
+            </div>
+          </div>
+          <button class="button primary" type="submit">Agregar producto</button>
+          <div class="form-note" id="form-note"></div>
+        </form>
+        <div class="products" id="products">
+          <div class="message">Cargando productos desde la API...</div>
+        </div>
+      </div>
+
+      <aside class="services">
+        <div class="service-card">
+          <strong>5</strong>
+          <span>replicas frontend despues del escalado</span>
+        </div>
+        <div class="service-card">
+          <strong>2</strong>
+          <span>replicas backend para alta disponibilidad</span>
+        </div>
+        <div class="service-card">
+          <strong>8090</strong>
+          <span>puerto local del Docker Visualizer</span>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      products: []
+    };
+
+    const money = new Intl.NumberFormat('es-PE', {
+      style: 'currency',
+      currency: 'PEN'
+    });
+
+    const productsEl = document.querySelector('#products');
+    const searchEl = document.querySelector('#search');
+    const formEl = document.querySelector('#product-form');
+    const formNoteEl = document.querySelector('#form-note');
+    const apiStateEl = document.querySelector('#api-state');
+    const apiDetailEl = document.querySelector('#api-detail');
+    const clusterStatusEl = document.querySelector('#cluster-status');
+
+    function renderProducts(items) {
+      if (!items.length) {
+        productsEl.innerHTML = '<div class="message">No hay productos para esa busqueda.</div>';
+        return;
+      }
+
+      productsEl.innerHTML = items.map((item) => `
+        <article class="product">
+          <div>
+            <div class="chip">${item.category}</div>
+            <h3>${item.name}</h3>
+            <p>${item.description}</p>
+          </div>
+          <div class="price">${money.format(item.price)}</div>
+        </article>
+      `).join('');
+    }
+
+    function applySearch() {
+      const term = searchEl.value.trim().toLowerCase();
+      const filtered = state.products.filter((item) => {
+        return item.name.toLowerCase().includes(term)
+          || item.category.toLowerCase().includes(term)
+          || item.description.toLowerCase().includes(term);
+      });
+      renderProducts(filtered);
+    }
+
+    async function loadHealth() {
+      const response = await fetch('/api/health');
+      if (!response.ok) {
+        throw new Error('API no disponible');
+      }
+      const data = await response.json();
+      apiStateEl.textContent = 'Backend operativo';
+      apiDetailEl.textContent = `${data.service} responde desde ${data.hostname}`;
+      clusterStatusEl.textContent = 'API conectada y servicios activos';
+    }
+
+    async function loadProducts() {
+      productsEl.innerHTML = '<div class="message">Cargando productos desde la API...</div>';
+      const response = await fetch('/api/products');
+      if (!response.ok) {
+        throw new Error('No se pudo obtener el catalogo');
+      }
+      const data = await response.json();
+      state.products = data.products;
+      applySearch();
+    }
+
+    async function addProduct(event) {
+      event.preventDefault();
+      formNoteEl.textContent = 'Guardando producto...';
+
+      const formData = new FormData(formEl);
+      const product = {
+        name: formData.get('name'),
+        category: formData.get('category'),
+        description: formData.get('description'),
+        price: Number(formData.get('price'))
+      };
+
+      try {
+        const response = await fetch('/api/products', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(product)
+        });
+
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.error || 'No se pudo agregar el producto');
+        }
+
+        const created = await response.json();
+        state.products = [created, ...state.products];
+        formEl.reset();
+        formNoteEl.textContent = 'Producto agregado correctamente.';
+        applySearch();
+      } catch (error) {
+        formNoteEl.textContent = error.message;
+      }
+    }
+
+    async function refresh() {
+      try {
+        await Promise.all([loadHealth(), loadProducts()]);
+      } catch (error) {
+        apiStateEl.textContent = 'Error de conexion';
+        apiDetailEl.textContent = error.message;
+        clusterStatusEl.textContent = 'Revisar servicio backend';
+        productsEl.innerHTML = `<div class="message error">${error.message}</div>`;
+      }
+    }
+
+    searchEl.addEventListener('input', applySearch);
+    formEl.addEventListener('submit', addProduct);
+    document.querySelector('#reload').addEventListener('click', refresh);
+    refresh();
+  </script>
+</body>
+</html>
