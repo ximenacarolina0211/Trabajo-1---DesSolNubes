@@ -1,0 +1,19 @@
+# Secrets and private keys
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+*.env
+
+# Local system files
+.DS_Store
+Thumbs.db
+
+# Logs and temporary files
+*.log
+tmp/
+temp/
+
+# Generated office exports
+~$*.docx

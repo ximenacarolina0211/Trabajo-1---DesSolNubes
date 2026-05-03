@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flujo TechRetail - Docker Swarm</title>
+  <style>
+    :root {
+      --ink: #14213d;
+      --muted: #5d6b82;
+      --line: #9aa8bd;
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --manager: #274c77;
+      --worker: #3f7cac;
+      --frontend: #2a9d8f;
+      --backend: #e76f51;
+      --database: #7b2cbf;
+      --cache: #e9a227;
+      --visual: #4a5568;
+      --ok: #1f7a4d;
+      --soft: #eef3f8;
+      --shadow: 0 14px 34px rgba(20, 33, 61, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 36px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: flex-end;
+      margin-bottom: 22px;
+      border-bottom: 3px solid var(--ink);
+      padding-bottom: 16px;
+    }
+
+    .title h1 {
+      margin: 0;
+      font-size: 30px;
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+
+    .title p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #c8d2df;
+      background: #fff;
+      color: var(--ink);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+
+    .diagram {
+      background: var(--panel);
+      border: 1px solid #d8e0ea;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 24px;
+      overflow: hidden;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: 1fr 52px 1.25fr 52px 1.65fr;
+      gap: 0;
+      align-items: center;
+    }
+
+    .block {
+      border-radius: 8px;
+      border: 2px solid #d5deea;
+      background: #fff;
+      padding: 16px;
+      min-height: 132px;
+      position: relative;
+    }
+
+    .block h2,
+    .block h3 {
+      margin: 0 0 10px;
+      line-height: 1.15;
+    }
+
+    .block h2 {
+      font-size: 19px;
+    }
+
+    .block h3 {
+      font-size: 16px;
+    }
+
+    .block p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .icon {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      color: #fff;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .user .icon {
+      background: var(--ink);
+    }
+
+    .aws .icon {
+      background: var(--manager);
+    }
+
+    .swarm .icon {
+      background: var(--worker);
+    }
+
+    .arrow {
+      height: 2px;
+      background: var(--line);
+      position: relative;
+      margin: 0 10px;
+    }
+
+    .arrow::after {
+      content: "";
+      position: absolute;
+      right: -1px;
+      top: 50%;
+      width: 11px;
+      height: 11px;
+      border-top: 2px solid var(--line);
+      border-right: 2px solid var(--line);
+      transform: translateY(-50%) rotate(45deg);
+      background: transparent;
+    }
+
+    .cluster {
+      border: 2px solid var(--manager);
+      background: #f8fbff;
+    }
+
+    .cluster-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .cluster-head h2 {
+      margin: 0;
+      font-size: 19px;
+    }
+
+    .small-pill {
+      border-radius: 999px;
+      padding: 5px 9px;
+      background: #dbeafe;
+      color: #1d4e89;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .nodes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .node {
+      border-radius: 8px;
+      border: 1px solid #c7d4e4;
+      background: #fff;
+      padding: 12px;
+      min-height: 98px;
+    }
+
+    .node strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .node span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .manager {
+      border-top: 5px solid var(--manager);
+    }
+
+    .worker {
+      border-top: 5px solid var(--worker);
+    }
+
+    .network {
+      border-radius: 8px;
+      border: 2px dashed #6d8bad;
+      padding: 14px;
+      background: #eef5fb;
+    }
+
+    .network-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--manager);
+    }
+
+    .services {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .service {
+      min-height: 116px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid #ccd8e6;
+      padding: 12px;
+    }
+
+    .service .stripe {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .service strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .service span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .frontend .stripe {
+      background: var(--frontend);
+    }
+
+    .backend .stripe {
+      background: var(--backend);
+    }
+
+    .database .stripe {
+      background: var(--database);
+    }
+
+    .cache .stripe {
+      background: var(--cache);
+    }
+
+    .visual .stripe {
+      background: var(--visual);
+    }
+
+    .support {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .support-card {
+      border-radius: 8px;
+      border: 1px solid #d5deea;
+      background: #fff;
+      padding: 15px;
+    }
+
+    .support-card h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+    }
+
+    .support-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .commands {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .command-box {
+      background: #111827;
+      color: #e5e7eb;
+      border-radius: 8px;
+      padding: 14px;
+      min-height: 126px;
+    }
+
+    .command-box h3 {
+      color: #fff;
+      margin: 0 0 10px;
+      font-size: 14px;
+    }
+
+    .command-box code {
+      display: block;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+    }
+
+    @media (max-width: 940px) {
+      .header {
+        display: block;
+      }
+
+      .badge {
+        margin-top: 14px;
+      }
+
+      .flow {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .arrow {
+        height: 42px;
+        width: 2px;
+        margin: 0 auto;
+      }
+
+      .arrow::after {
+        right: auto;
+        left: 50%;
+        top: auto;
+        bottom: -1px;
+        transform: translateX(-50%) rotate(135deg);
+      }
+
+      .nodes,
+      .services,
+      .support,
+      .commands {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <div class="title">
+        <h1>Flujo de Arquitectura TechRetail</h1>
+        <p>Despliegue de microservicios con Docker Swarm en AWS EC2</p>
+      </div>
+      <div class="badge"><span class="dot"></span> Stack activo: techretail</div>
+    </header>
+
+    <section class="diagram" aria-label="Diagrama de flujo Docker Swarm">
+      <div class="flow">
+        <article class="block user">
+          <div class="icon">1</div>
+          <h2>Usuario / Cliente</h2>
+          <p>Accede a la tienda desde el navegador usando la IP publica del manager.</p>
+          <p><strong>URL:</strong> http://44.220.167.150/</p>
+        </article>
+
+        <div class="arrow" aria-hidden="true"></div>
+
+        <article class="block aws">
+          <div class="icon">2</div>
+          <h2>AWS EC2</h2>
+          <p>El cluster corre sobre tres instancias EC2 en la region us-east-1.</p>
+          <p><strong>Manager:</strong> 44.220.167.150</p>
+        </article>
+
+        <div class="arrow" aria-hidden="true"></div>
+
+        <article class="block cluster">
+          <div class="cluster-head">
+            <div>
+              <h2>Docker Swarm Cluster</h2>
+              <p>Orquestacion centralizada con 1 manager y 2 workers.</p>
+            </div>
+            <span class="small-pill">docker node ls</span>
+          </div>
+
+          <div class="nodes">
+            <div class="node manager">
+              <strong>Manager</strong>
+              <span>techretail-manager</span>
+              <span>172.31.2.59</span>
+              <span>Administra el cluster</span>
+            </div>
+            <div class="node worker">
+              <strong>Worker 1</strong>
+              <span>techretail-worker1</span>
+              <span>172.31.12.108</span>
+              <span>Ejecuta replicas</span>
+            </div>
+            <div class="node worker">
+              <strong>Worker 2</strong>
+              <span>techretail-worker2</span>
+              <span>172.31.2.21</span>
+              <span>Ejecuta replicas</span>
+            </div>
+          </div>
+
+          <div class="network">
+            <div class="network-title">Red overlay: techretail_net</div>
+            <div class="services">
+              <div class="service frontend">
+                <div class="stripe"></div>
+                <strong>Frontend</strong>
+                <span>nginx:alpine</span>
+                <span>5 replicas</span>
+                <span>Puerto 80</span>
+              </div>
+              <div class="service backend">
+                <div class="stripe"></div>
+                <strong>Backend</strong>
+                <span>node:18-alpine</span>
+                <span>2 replicas</span>
+                <span>/api/health</span>
+              </div>
+              <div class="service database">
+                <div class="stripe"></div>
+                <strong>Database</strong>
+                <span>mysql:8</span>
+                <span>1 replica</span>
+                <span>Volumen db_data</span>
+              </div>
+              <div class="service cache">
+                <div class="stripe"></div>
+                <strong>Cache</strong>
+                <span>redis:7-alpine</span>
+                <span>1 replica</span>
+                <span>Consultas rapidas</span>
+              </div>
+              <div class="service visual">
+                <div class="stripe"></div>
+                <strong>Visualizer</strong>
+                <span>dockersamples</span>
+                <span>1 replica</span>
+                <span>Puerto 8090</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="support">
+        <section class="support-card">
+          <h3>Docker Secret</h3>
+          <p><strong>db_password</strong> guarda la contrasena de MySQL sin exponerla directamente en el compose.</p>
+        </section>
+        <section class="support-card">
+          <h3>Docker Configs</h3>
+          <p>Inyectan archivos no sensibles: <strong>nginx.conf</strong>, <strong>index.html</strong> y <strong>server.js</strong>.</p>
+        </section>
+        <section class="support-card">
+          <h3>Escalado</h3>
+          <p>El frontend puede pasar de 3 a 5 replicas con <strong>docker service scale</strong> sin detener el stack.</p>
+        </section>
+      </div>
+
+      <div class="commands">
+        <section class="command-box">
+          <h3>Comandos de verificacion</h3>
+          <code>docker node ls
+docker stack services techretail
+docker service ps techretail_frontend --filter desired-state=running
+docker secret ls
+docker config ls
+docker network ls --filter driver=overlay</code>
+        </section>
+        <section class="command-box">
+          <h3>Pruebas funcionales</h3>
+          <code>Frontend:
+http://44.220.167.150/
+
+API:
+http://44.220.167.150/api/health
+
+Visualizer:
+http://44.220.167.150:8090/</code>
+        </section>
+      </div>
+
+      <div class="legend">
+        <span class="legend-item"><span class="swatch" style="background: var(--frontend)"></span> Frontend</span>
+        <span class="legend-item"><span class="swatch" style="background: var(--backend)"></span> Backend</span>
+        <span class="legend-item"><span class="swatch" style="background: var(--database)"></span> MySQL</span>
+        <span class="legend-item"><span class="swatch" style="background: var(--cache)"></span> Redis</span>
+        <span class="legend-item"><span class="swatch" style="background: var(--visual)"></span> Visualizer</span>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
